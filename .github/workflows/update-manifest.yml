@@ -31,7 +31,7 @@ jobs:
         run: python3 scripts/build_manifest.py
       - name: Commit if changed
         run: |
-          git add -- jellyfin-manifest.json shoko-manifest.json manifest.json
+          git add -- jellyfin-manifest.json shoko-manifest.json
           if git diff --cached --quiet; then
             echo "Manifests are already current."
             exit 0

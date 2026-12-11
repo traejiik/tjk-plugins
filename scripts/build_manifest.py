@@ -6,9 +6,8 @@ Each source in sources.json names a repository, its branch and the server it is 
 manifest.json committed on its branch, and its versions from both that file and the
 manifest.json asset attached to each published GitHub release.
 
-Jellyfin plugins are written to jellyfin-manifest.json, and to manifest.json for the
-servers that added the repository before it served more than Jellyfin. Shoko Server
-packages are written to shoko-manifest.json.
+Jellyfin plugins are written to jellyfin-manifest.json, and Shoko Server packages to
+shoko-manifest.json.
 """
 import argparse
 import json
@@ -140,8 +139,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--sources', type=Path, default=Path('sources.json'))
     parser.add_argument('--jellyfin-output', type=Path, default=Path('jellyfin-manifest.json'))
-    parser.add_argument('--legacy-output', type=Path, default=Path('manifest.json'),
-                        help='Copy of the Jellyfin manifest at the address servers first added.')
     parser.add_argument('--shoko-output', type=Path, default=Path('shoko-manifest.json'))
     args = parser.parse_args()
 
@@ -159,7 +156,6 @@ def main():
         manifests[platform].append(entry)
 
     write(args.jellyfin_output, manifests[JELLYFIN])
-    write(args.legacy_output, manifests[JELLYFIN])
     write(args.shoko_output, manifests[SHOKO])
 
 

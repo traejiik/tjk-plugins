@@ -7,8 +7,8 @@ release. Jellyfin gets releases only; Shoko also gets previews, merged by the sa
 plugin's own feed (a stable release replaces a preview of its version, never the other way round).
 A plugin with no releases yet is left out.
 
-The **Update plugin manifests** workflow rebuilds `jellyfin-manifest.json`, `shoko-manifest.json`
-and the legacy `manifest.json` every hour, on manual run, and on a `plugin-released` repository
+The **Update plugin manifests** workflow rebuilds `jellyfin-manifest.json` and `shoko-manifest.json`
+every hour, on manual run, and on a `plugin-released` repository
 dispatch, and commits them when something changed.
 
 To add a plugin, add its repository and platform to `sources.json`.

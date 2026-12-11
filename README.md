@@ -22,9 +22,8 @@ the releases of every plugin below.
     | AniDoki | [traejiik/jellyfin-anidoki](https://github.com/traejiik/jellyfin-anidoki) |
     | Task Timeline | [traejiik/jellyfin-tasktimeline](https://github.com/traejiik/jellyfin-tasktimeline) |
 
-A server that added the earlier address, `…/jellyfin-tjk-plugins/main/manifest.json`, keeps
-working: `manifest.json` is still published with the same contents, and GitHub redirects the old
-repository name. Switching to the address above is still worth it.
+A server that added the earlier address, `…/jellyfin-tjk-plugins/main/manifest.json`, needs to
+switch to the address above: that file is no longer published.
 
 ## Shoko Server
 
