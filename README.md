@@ -1,6 +1,6 @@
 <h1 align="center">traejiik's plugins</h1>
 
-<p><img src="assets/readme-banner.svg" alt="AniDōki and Task Timeline" width="100%"></p>
+<p><img src="assets/readme-banner.svg" alt="AniDōki, Task Timeline and Metia" width="100%"></p>
 
 One plugin repository for Jellyfin and Shoko Server. Each server has its own manifest, built from
 the releases of every plugin below.
