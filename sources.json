@@ -1,4 +1,5 @@
 [
-  { "repository": "traejiik/jellyfin-anidoki", "branch": "development" },
-  { "repository": "traejiik/jellyfin-tasktimeline", "branch": "development" }
+  { "repository": "traejiik/jellyfin-anidoki", "branch": "development", "platform": "jellyfin" },
+  { "repository": "traejiik/jellyfin-tasktimeline", "branch": "development", "platform": "jellyfin" },
+  { "repository": "traejiik/shoko-metia", "branch": "development", "platform": "shoko" }
 ]
