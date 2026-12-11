@@ -1,0 +1,21 @@
+# How it works
+
+`scripts/build_manifest.py` reads each repository in `sources.json`, where `platform` says which
+server it is for (`jellyfin` or `shoko`). It takes the plugin's details from the `manifest.json` on
+that repository's branch, and its versions from the `manifest.json` attached to every published
+release. Jellyfin gets releases only; Shoko also gets previews, merged by the same rules as the
+plugin's own feed (a stable release replaces a preview of its version, never the other way round).
+A plugin with no releases yet is left out.
+
+The **Update plugin manifests** workflow rebuilds `jellyfin-manifest.json`, `shoko-manifest.json`
+and the legacy `manifest.json` every hour, on manual run, and on a `plugin-released` repository
+dispatch, and commits them when something changed.
+
+To add a plugin, add its repository and platform to `sources.json`.
+
+To test and rebuild locally:
+
+```sh
+python3 -m unittest discover -s scripts/tests -v
+GH_TOKEN=$(gh auth token) python3 scripts/build_manifest.py
+```
