@@ -59,6 +59,24 @@ class BuildShokoPackageTests(unittest.TestCase):
         self.assertEqual([r['tag'] for r in versions], ['v1.1.0-rc.1', 'v1.0.0'])
         self.assertIs(package['releases'], versions)
 
+    def test_keeps_the_package_metadata_shoko_shows(self):
+        # Shoko's plugin browser reads these from the feed; shoko-build only copies them from the branch manifest.
+        metadata = {
+            'authors': 'traejiik',
+            'repository_url': 'https://github.com/traejiik/shoko-metia',
+            'thumbnail_url': 'https://example.test/metia-catalog.svg',
+            'icon_url': 'https://example.test/metia-icon.svg',
+        }
+        branch = dict({'id': PACKAGE_ID, 'name': 'Metia', 'releases': [shoko_release('v1.0.0', '1.0.0')]}, **metadata)
+
+        def fake_fetch(url, token=None):
+            return branch
+
+        with mock.patch.object(build_manifest, 'fetch', side_effect=fake_fetch), \
+                mock.patch.object(build_manifest, 'releases', return_value=[]):
+            package, _ = build_manifest.build_shoko_package({'repository': 'traejiik/shoko-metia'}, None)
+        self.assertEqual({key: package.get(key) for key in metadata}, metadata)
+
     def test_ignores_drafts_other_packages_and_releases_without_archives(self):
         empty = dict(shoko_release('v2.0.0', '2.0.0'), archives=[])
         _, versions = self.run_build(
