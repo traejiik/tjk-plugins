@@ -7,7 +7,7 @@ the releases of every plugin below.
 
 ## Jellyfin
 
-1. In Jellyfin, open **Dashboard → Plugins → Repositories**, add a repository:
+1. In Jellyfin, open **Dashboard → Plugins → Manage Repositories**, and click **New Repository**:
 
     Name: `TJK Plugins`  
     Repository URL:
@@ -28,8 +28,10 @@ repository name. Switching to the address above is still worth it.
 
 ## Shoko Server
 
-1. In the Shoko Web UI, open **Settings → Plugin Management → Repositories** and add:
+1. In the Shoko Web UI, open **Settings → Plugin Management → Repositories**, and click **Add Repository**:
 
+    Name: `TJK Plugins`  
+    Repository URL:
     ```
     https://raw.githubusercontent.com/traejiik/tjk-plugins/main/shoko-manifest.json
     ```
