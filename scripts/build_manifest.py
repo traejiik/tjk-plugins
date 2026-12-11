@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Merge the installation feeds of several Jellyfin plugin repositories into one manifest.
+"""Merge the installation feeds of several plugin repositories into one manifest per server.
 
-Each source contributes its plugin metadata from the manifest.json committed on its
-branch, and its versions from both that file and the manifest.json asset attached to
-each published GitHub release. Versions are de-duplicated and sorted newest first.
+Each source in sources.json names a repository, its branch and the server it is for:
+`jellyfin` (the default) or `shoko`. A source contributes its plugin metadata from the
+manifest.json committed on its branch, and its versions from both that file and the
+manifest.json asset attached to each published GitHub release.
+
+Jellyfin plugins are written to jellyfin-manifest.json, and to manifest.json for the
+servers that added the repository before it served more than Jellyfin. Shoko Server
+packages are written to shoko-manifest.json.
 """
 import argparse
 import json
@@ -15,6 +20,8 @@ import urllib.request
 from pathlib import Path
 
 API = 'https://api.github.com'
+JELLYFIN = 'jellyfin'
+SHOKO = 'shoko'
 
 
 def is_transient(error):
@@ -24,7 +31,7 @@ def is_transient(error):
 
 
 def fetch(url, token=None, attempts=4):
-    headers = {'User-Agent': 'jellyfin-tjk-plugins', 'Accept': 'application/vnd.github+json'}
+    headers = {'User-Agent': 'tjk-plugins', 'Accept': 'application/vnd.github+json'}
     if token and url.startswith(API):
         headers['Authorization'] = f'Bearer {token}'
     for attempt in range(1, attempts + 1):
@@ -49,50 +56,111 @@ def releases(repository, token):
         page += 1
 
 
+def released_manifests(repository, token, include_prereleases):
+    """Yields the manifest.json attached to each published release."""
+    for release in releases(repository, token):
+        if release['draft'] or (release['prerelease'] and not include_prereleases):
+            continue
+        asset = next((a for a in release['assets'] if a['name'] == 'manifest.json'), None)
+        if asset is not None:
+            yield fetch(asset['browser_download_url'])
+
+
 def version_key(entry):
     return tuple(int(part) for part in entry['version'].split('.'))
 
 
-def build_plugin(source, token):
-    repository = source['repository']
+def branch_manifest(source):
     branch = source.get('branch', 'main')
-    plugins = fetch(f'https://raw.githubusercontent.com/{repository}/{branch}/manifest.json')
-    plugin = plugins[0]
+    return fetch(f"https://raw.githubusercontent.com/{source['repository']}/{branch}/manifest.json")
+
+
+def build_jellyfin_plugin(source, token):
+    plugin = branch_manifest(source)[0]
     versions = {entry['version']: entry for entry in plugin.get('versions', [])}
 
-    for release in releases(repository, token):
-        if release['draft'] or release['prerelease']:
-            continue
-        asset = next((a for a in release['assets'] if a['name'] == 'manifest.json'), None)
-        if asset is None:
-            continue
-        for released in fetch(asset['browser_download_url']):
-            if released.get('guid') != plugin['guid']:
+    # Jellyfin has no release channels, so a prerelease would reach every server: only releases count.
+    for released in released_manifests(source['repository'], token, include_prereleases=False):
+        for entry in released:
+            if entry.get('guid') != plugin['guid']:
                 continue
-            for entry in released.get('versions', []):
-                versions[entry['version']] = entry
+            for version in entry.get('versions', []):
+                versions[version['version']] = version
 
     plugin['versions'] = sorted(versions.values(), key=version_key, reverse=True)
-    return plugin
+    return plugin, plugin['versions']
+
+
+def merge_shoko_release(history, release):
+    """Adds one release to a Shoko package's history, by the rules of shoko-metia's scripts/feed.py.
+
+    A version is listed once. A stable release replaces a preview of the same version and is never
+    replaced by one; otherwise the later release wins.
+    """
+    for index, previous in enumerate(history):
+        if previous['version'] != release['version']:
+            continue
+        if previous.get('tag') == release.get('tag'):
+            history[index] = release
+        elif previous.get('channel') == 'Stable' and release.get('channel') != 'Stable':
+            return
+        elif previous.get('released_at', '') <= release.get('released_at', '') or release.get('channel') == 'Stable':
+            history[index] = release
+        return
+    history.append(release)
+
+
+def build_shoko_package(source, token):
+    package = branch_manifest(source)
+    history = list(package.get('releases', []))
+
+    # Shoko servers choose their own release channel, so previews stay in the feed for those on Dev.
+    published = []
+    for released in released_manifests(source['repository'], token, include_prereleases=True):
+        for entry in released if isinstance(released, list) else [released]:
+            if entry.get('id') != package['id']:
+                continue
+            published.extend(release for release in entry.get('releases', []) if release.get('archives'))
+
+    for release in sorted(published, key=lambda item: item.get('released_at', '')):
+        merge_shoko_release(history, release)
+
+    package['releases'] = sorted(history, key=version_key, reverse=True)
+    return package, package['releases']
+
+
+BUILDERS = {JELLYFIN: build_jellyfin_plugin, SHOKO: build_shoko_package}
+
+
+def write(path, entries):
+    path.write_text(json.dumps(entries, indent=2, ensure_ascii=False) + '\n')
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--sources', type=Path, default=Path('sources.json'))
-    parser.add_argument('--output', type=Path, default=Path('manifest.json'))
+    parser.add_argument('--jellyfin-output', type=Path, default=Path('jellyfin-manifest.json'))
+    parser.add_argument('--legacy-output', type=Path, default=Path('manifest.json'),
+                        help='Copy of the Jellyfin manifest at the address servers first added.')
+    parser.add_argument('--shoko-output', type=Path, default=Path('shoko-manifest.json'))
     args = parser.parse_args()
 
     token = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
-    manifest = []
+    manifests = {JELLYFIN: [], SHOKO: []}
     for source in json.loads(args.sources.read_text()):
-        plugin = build_plugin(source, token)
-        if not plugin['versions']:
-            print(f"Skipping {plugin['name']}: no released versions yet.", file=sys.stderr)
+        platform = source.get('platform', JELLYFIN)
+        if platform not in BUILDERS:
+            raise ValueError(f"{source['repository']}: unknown platform {platform!r}")
+        entry, versions = BUILDERS[platform](source, token)
+        if not versions:
+            print(f"Skipping {entry['name']}: no released versions yet.", file=sys.stderr)
             continue
-        print(f"{plugin['name']}: {len(plugin['versions'])} versions", file=sys.stderr)
-        manifest.append(plugin)
+        print(f"{entry['name']} ({platform}): {len(versions)} versions", file=sys.stderr)
+        manifests[platform].append(entry)
 
-    args.output.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
+    write(args.jellyfin_output, manifests[JELLYFIN])
+    write(args.legacy_output, manifests[JELLYFIN])
+    write(args.shoko_output, manifests[SHOKO])
 
 
 if __name__ == '__main__':

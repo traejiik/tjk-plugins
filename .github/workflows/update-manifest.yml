@@ -1,4 +1,4 @@
-name: Update plugin manifest
+name: Update plugin manifests
 
 on:
   schedule:
@@ -8,7 +8,7 @@ on:
     types: [plugin-released]
   push:
     branches: [main]
-    paths: [sources.json, scripts/build_manifest.py]
+    paths: [sources.json, scripts/build_manifest.py, scripts/tests/**]
 
 permissions:
   contents: write
@@ -23,18 +23,20 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Build combined manifest
+      - name: Test manifest building
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Build combined manifests
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/build_manifest.py
       - name: Commit if changed
         run: |
-          if git diff --quiet -- manifest.json; then
-            echo "Manifest is already current."
+          git add -- jellyfin-manifest.json shoko-manifest.json manifest.json
+          if git diff --cached --quiet; then
+            echo "Manifests are already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manifest.json
-          git commit -m "chore: update plugin manifest"
+          git commit -m "chore: update plugin manifests"
           git push
