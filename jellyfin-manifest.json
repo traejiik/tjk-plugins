@@ -236,6 +236,14 @@
     "overview": "See upcoming scheduled tasks, their configured triggers, and recent run information in your Jellyfin dashboard.",
     "versions": [
       {
+        "version": "0.1.2.0",
+        "targetAbi": "12.2.0.0",
+        "changelog": "## What's Changed\n### Fixes\n* Give the README banner a fixed shape by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/11\n* Use the family Midnight behind the artwork by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/13\n### Maintenance\n* chore: point at the renamed tjk-plugins repository by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/12\n\n\n**Full Changelog**: https://github.com/traejiik/jellyfin-tasktimeline/compare/v0.1.1...v0.1.2",
+        "timestamp": "2026-12-11T23:13:58Z",
+        "checksum": "ece2dfbababfedd4c598f14281f1c0a1",
+        "sourceUrl": "https://github.com/traejiik/jellyfin-tasktimeline/releases/download/v0.1.2/tasktimeline_0.1.2.0.zip"
+      },
+      {
         "version": "0.1.1.0",
         "targetAbi": "12.2.0.0",
         "changelog": "## What's Changed\n### Features\n* Align the timeline design and fix plugin branding by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/10\n\n\n**Full Changelog**: https://github.com/traejiik/jellyfin-tasktimeline/compare/v0.1.0...v0.1.1",
