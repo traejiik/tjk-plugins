@@ -244,6 +244,14 @@
     "overview": "See upcoming scheduled tasks, their configured triggers, and recent run information in your Jellyfin dashboard.",
     "versions": [
       {
+        "version": "0.2.0.0",
+        "targetAbi": "12.4.0.0",
+        "changelog": "## What's Changed\n### Features\n* Redesign the calendar and add a Day view by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/14\n* Tighten the top bar to match AniDōki by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/15\n### Fixes\n* Document the Day view and fix the browser checks' sign-in by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/17\n### Maintenance\n* Point the shared tokens at the Jellyfin page kit by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/16\n\n\n**Full Changelog**: https://github.com/traejiik/jellyfin-tasktimeline/compare/v0.1.2...v0.2.0",
+        "timestamp": "2026-12-13T23:33:35Z",
+        "checksum": "7fdfab0990d38716b7884c932352820d",
+        "sourceUrl": "https://github.com/traejiik/jellyfin-tasktimeline/releases/download/v0.2.0/tasktimeline_0.2.0.0.zip"
+      },
+      {
         "version": "0.1.2.0",
         "targetAbi": "12.2.0.0",
         "changelog": "## What's Changed\n### Fixes\n* Give the README banner a fixed shape by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/11\n* Use the family Midnight behind the artwork by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/13\n### Maintenance\n* chore: point at the renamed tjk-plugins repository by @traejiik in https://github.com/traejiik/jellyfin-tasktimeline/pull/12\n\n\n**Full Changelog**: https://github.com/traejiik/jellyfin-tasktimeline/compare/v0.1.1...v0.1.2",
