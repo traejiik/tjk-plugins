@@ -12,6 +12,7 @@ shoko-manifest.json.
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -21,6 +22,8 @@ from pathlib import Path
 API = 'https://api.github.com'
 JELLYFIN = 'jellyfin'
 SHOKO = 'shoko'
+# GitHub starts generated release notes with an HTML comment, which Shoko's upgrade dialog shows as text.
+LEADING_COMMENTS = re.compile(r'\A\s*(?:<!--.*?-->\s*)+', re.DOTALL)
 
 
 def is_transient(error):
@@ -65,6 +68,13 @@ def released_manifests(repository, token, include_prereleases):
             yield fetch(asset['browser_download_url'])
 
 
+def clean_notes(entry, field):
+    """Drops the HTML comments GitHub puts before generated release notes, so every feed reads alike."""
+    if isinstance(entry.get(field), str):
+        entry[field] = LEADING_COMMENTS.sub('', entry[field])
+    return entry
+
+
 def version_key(entry):
     return tuple(int(part) for part in entry['version'].split('.'))
 
@@ -86,7 +96,7 @@ def build_jellyfin_plugin(source, token):
             for version in entry.get('versions', []):
                 versions[version['version']] = version
 
-    plugin['versions'] = sorted(versions.values(), key=version_key, reverse=True)
+    plugin['versions'] = sorted((clean_notes(v, 'changelog') for v in versions.values()), key=version_key, reverse=True)
     return plugin, plugin['versions']
 
 
@@ -124,7 +134,7 @@ def build_shoko_package(source, token):
     for release in sorted(published, key=lambda item: item.get('released_at', '')):
         merge_shoko_release(history, release)
 
-    package['releases'] = sorted(history, key=version_key, reverse=True)
+    package['releases'] = sorted((clean_notes(r, 'release_notes') for r in history), key=version_key, reverse=True)
     return package, package['releases']
 
 

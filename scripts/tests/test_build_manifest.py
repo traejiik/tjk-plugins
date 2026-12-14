@@ -90,6 +90,13 @@ class BuildShokoPackageTests(unittest.TestCase):
         self.assertEqual(versions, [])
 
 
+    def test_drops_the_comment_github_puts_before_release_notes(self):
+        release = shoko_release('v1.2.0', '1.2.0')
+        release['release_notes'] = '<!-- Release notes generated using configuration in .github/release.yml at v1.2.0 -->\n\n## What\'s Changed'
+        _, versions = self.run_build([release], [])
+        self.assertEqual(versions[0]['release_notes'], "## What's Changed")
+
+
 class JellyfinBuildTests(unittest.TestCase):
     def test_prereleases_stay_out_of_the_jellyfin_feed(self):
         plugin = {'guid': 'g', 'name': 'AniDoki', 'versions': []}
@@ -105,6 +112,15 @@ class JellyfinBuildTests(unittest.TestCase):
                 mock.patch.object(build_manifest, 'releases', return_value=published):
             _, versions = build_manifest.build_jellyfin_plugin({'repository': 'traejiik/jellyfin-anidoki'}, None)
         self.assertEqual([v['version'] for v in versions], ['1.0.0.0'])
+
+    def test_drops_the_comment_github_puts_before_a_changelog(self):
+        plugin = {'guid': 'g', 'name': 'AniDoki', 'versions': [
+            {'version': '1.0.0.0', 'changelog': '<!-- generated -->\n## What\'s Changed'},
+            {'version': '0.9.0.0', 'changelog': "## What's Changed"}]}
+        with mock.patch.object(build_manifest, 'fetch', return_value=[plugin]), \
+                mock.patch.object(build_manifest, 'releases', return_value=[]):
+            _, versions = build_manifest.build_jellyfin_plugin({'repository': 'traejiik/jellyfin-anidoki'}, None)
+        self.assertEqual([v['changelog'] for v in versions], ["## What's Changed", "## What's Changed"])
 
 
 if __name__ == '__main__':
