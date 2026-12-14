@@ -4,6 +4,5 @@ __pycache__/
 /design/
 /tjk-logos/
 .claude/launch.json
-# Shared agent instructions and repository files: kept locally, copied into each plugin repository.
-/agents/
+# Shared repository files and agent instructions: kept locally, copied into each plugin repository.
 /repos/
